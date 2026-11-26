@@ -50,11 +50,28 @@
   <div class="wrap">
     <div>
       <h1><span class="dot" aria-hidden="true"></span>לייב</h1>
-      <p>מרכז המשחקים של תוספת זמן. כאן תוכלו לעקוב אחרי שערים, כרטיסים והרכבים.</p>
+      <p>כל משחקי הכדורגל של היום, עם תוצאות שמתעדכנות כל 15 שניות. המשחקים הישראליים והאירופיים למעלה.</p>
     </div>
   </div>
 </section>
-<main class="wrap"><aside class="sponsor" aria-label="חסות"><span>הלייב בחסות</span><a href="advertise.html">המותג שלך כאן</a></aside><div id="liveMain"></div></main>
+<main class="wrap live-page">
+  <aside class="sponsor" aria-label="חסות"><span>הלייב בחסות</span><a href="advertise.html">המותג שלך כאן</a></aside>
+  <div class="live-bar">
+    <div class="tabs" role="tablist" aria-label="סינון משחקים" id="liveTabs">
+      <button role="tab" data-f="top" aria-selected="true">הנבחרים</button>
+      <button role="tab" data-f="live" aria-selected="false">עכשיו בלייב <span class="cnt" id="cntLive"></span></button>
+      <button role="tab" data-f="il" aria-selected="false">ישראל</button>
+      <button role="tab" data-f="eu" aria-selected="false">אירופה</button>
+      <button role="tab" data-f="big" aria-selected="false">הליגות הגדולות</button>
+      <button role="tab" data-f="all" aria-selected="false">כל המשחקים</button>
+    </div>
+    <div class="day" role="group" aria-label="יום">
+      <button data-d="-1">אתמול</button><button data-d="0" aria-pressed="true">היום</button><button data-d="1">מחר</button>
+    </div>
+  </div>
+  <p class="live-meta" id="liveMeta" role="status"></p>
+  <div id="liveMain"></div>
+</main>
 
 </div>
 
@@ -74,7 +91,7 @@
     <div><b>כדורגל</b><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="scores.html#il">טבלאות ולוחות</a></div>
     <div><b>כדורסל ועוד</b><a href="basket.html">חדשות כדורסל</a><a href="more.html">ענפים נוספים</a><a href="scores.html#hoops">יורוליג ו־NBA</a><a href="live.html">לייב</a></div>
     <div><b>האתר</b><a href="teams.html">כל הקבוצות</a><a href="about.html">אודות וצור קשר</a><a href="advertise.html">פרסמו אצלנו</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></div>
-    <div class="legal"><span>© 2026 תוספת זמן</span><span>עודכן יום חמישי · 26.11.2026 · 22:25</span></div>
+    <div class="legal"><span>© 2026 תוספת זמן</span><span>עודכן יום חמישי · 26.11.2026 · 22:55</span></div>
   </div>
 </footer>
 <script>
@@ -113,49 +130,128 @@
 
 <script>
 {
-  const PROXY_URL = '/api/football/';   // שרת התוצאות של האתר עצמו (functions/api/football)
+  const API = '/api/football/';
+  const REFRESH = 15000;
+  const TZ = 'Asia/Jerusalem';
+  const IL = [383, 382, 384, 385, 496];             // ליגת העל, לאומית, גביע המדינה, גביע הטוטו, ליגה א'
+  const EU = [2, 3, 848, 531, 4, 5, 32, 960];       // אלופות, אירופית, קונפרנס, סופר קאפ, יורו, ליגת האומות, מוקדמות
+  const BIG = [39, 140, 135, 78, 61, 45, 143, 137, 81, 66]; // 5 הגדולות + גביעים
+  const ORDER = [...IL, ...EU, ...BIG];
+  const LEAGUE_HE = {383:'ליגת העל',382:'הליגה הלאומית',384:'גביע המדינה',385:'גביע הטוטו',496:'ליגה א\'',2:'ליגת האלופות',3:'הליגה האירופית',848:'הקונפרנס ליג',531:'סופר קאפ אירופי',4:'יורו',5:'ליגת האומות',32:'מוקדמות המונדיאל (אירופה)',960:'מוקדמות היורו',39:'הפרמייר ליג',140:'לה ליגה',135:'סרייה א\'',78:'הבונדסליגה',61:'ליג 1',45:'הגביע האנגלי',143:'גביע המלך',137:'גביע איטליה',81:'גביע גרמניה',66:'גביע צרפת'};
+  const TEAM_HE = {
+    'Maccabi Tel Aviv':'מכבי תל אביב','Hapoel Tel Aviv':'הפועל תל אביב','Maccabi Haifa':'מכבי חיפה','Hapoel Beer Sheva':'הפועל באר שבע',"Hapoel Be'er Sheva":'הפועל באר שבע',
+    'Beitar Jerusalem':'בית"ר ירושלים','Hapoel Jerusalem':'הפועל ירושלים','Maccabi Netanya':'מכבי נתניה','Maccabi Petah Tikva':'מכבי פתח תקווה','Hapoel Petah Tikva':'הפועל פתח תקווה',
+    'Hapoel Haifa':'הפועל חיפה','Bnei Sakhnin':'בני סכנין','Ironi Kiryat Shmona':'עירוני קריית שמונה','Hapoel Kiryat Shmona':'עירוני קריית שמונה','Ironi Tiberias':'עירוני טבריה','Hapoel Ramat Gan':'הפועל רמת גן',
+    'Bnei Yehuda':'בני יהודה','Hapoel Hadera':'הפועל חדרה','MS Ashdod':'מ.ס. אשדוד','Ashdod':'מ.ס. אשדוד','Hapoel Kfar Saba':'הפועל כפר סבא','Maccabi Bnei Raina':'מכבי בני ריינה','Hapoel Afula':'הפועל עפולה',
+    'Hapoel Nof HaGalil':'הפועל נוף הגליל','Maccabi Herzliya':'מכבי הרצליה','Hapoel Raanana':'הפועל רעננה','Hapoel Umm al-Fahm':'הפועל אום אל פחם','Maccabi Kabilio Jaffa':'מכבי יפו','Hapoel Rishon LeZion':'הפועל ראשון לציון',
+    'Israel':'ישראל','Real Madrid':'ריאל מדריד','Barcelona':'ברצלונה','Atletico Madrid':'אתלטיקו מדריד','Manchester City':'מנצ\'סטר סיטי','Manchester United':'מנצ\'סטר יונייטד','Liverpool':'ליברפול','Arsenal':'ארסנל',
+    'Chelsea':'צ\'לסי','Tottenham':'טוטנהאם','Newcastle':'ניוקאסל','Aston Villa':'אסטון וילה','Bayern München':'באיירן מינכן','Bayern Munich':'באיירן מינכן','Borussia Dortmund':'דורטמונד','Bayer Leverkusen':'לברקוזן',
+    'Juventus':'יובנטוס','Inter':'אינטר','AC Milan':'מילאן','Napoli':'נאפולי','AS Roma':'רומא','Lazio':'לאציו','Paris Saint Germain':'פריז סן ז\'רמן','Marseille':'מארסיי','Lyon':'ליון','Monaco':'מונאקו',
+    'Besiktas':'בשיקטאש','Galatasaray':'גלאטסראיי','Fenerbahce':'פנרבחצ\'ה','Olympiakos Piraeus':'אולימפיאקוס','Benfica':'בנפיקה','FC Porto':'פורטו','Sporting CP':'ספורטינג ליסבון','Ajax':'אייאקס','PSV Eindhoven':'פ.ס.וו איינדהובן','Celtic':'סלטיק','Rangers':'ריינג\'רס'
+  };
+  const LIVE = ['1H','HT','2H','ET','BT','P','LIVE','INT','SUSP'];
+  const DONE = ['FT','AET','PEN'];
+  const STATUS_HE = {HT:'מחצית',FT:'סיום',AET:'סיום בהארכה',PEN:'סיום בפנדלים',PST:'נדחה',CANC:'בוטל',ABD:'ננטש',SUSP:'הופסק',INT:'הופסק',BT:'הפסקה',P:'פנדלים',TBD:'טרם נקבע',AWD:'הוכרע טכנית',WO:'ניצחון טכני'};
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const he = n => TEAM_HE[n] || n;
 
-  const main = document.getElementById('liveMain');
-  const setup = () => {
-    main.innerHTML = `
-      <section class="setup">
-        <h2>הלייב כמעט מוכן</h2>
-        <p>לוח התוצאות בזמן אמת יופיע כאן ברגע ששירות הנתונים יחובר.</p>
-        <p>בינתיים, הלוחות והטבלאות של הליגות זמינים כאן:</p>
-        <a class="btn" href="scores.html">ללוחות והטבלאות</a>
-      </section>`;
-  };
-  const start = () => {
-    const url = PROXY_URL.endsWith('/') ? PROXY_URL : PROXY_URL + '/';
-    const board = document.createElement('div');
-    board.className = 'board';
-    const games = document.createElement('api-sports-widget');
-    games.setAttribute('data-type', 'games');
-    const cfg = document.createElement('api-sports-widget');
-    const attrs = {
-      'data-type': 'config',
-      'data-sport': 'football',
-      'data-key': '',
-      'data-url-football': url,
-      'data-lang': 'en',
-      'data-theme': 'dark',
-      'data-refresh': '15',
-      'data-show-logos': 'true',
-      'data-favorite': 'true',
-      'data-show-errors': 'false',
-      'data-standings': 'true',
-      'data-target-game': 'modal',
-      'data-target-standings': 'modal'
-    };
-    for (const [k, v] of Object.entries(attrs)) cfg.setAttribute(k, v);
-    board.append(games, cfg);
-    main.append(board);
-    const s = document.createElement('script');
-    s.type = 'module';
-    s.src = 'https://widgets.api-sports.io/3.1.0/widgets.js';
-    document.body.append(s);
-  };
-  fetch(PROXY_URL + 'status').then(r => r.ok ? start() : setup()).catch(setup);
+  const main = document.getElementById('liveMain'), meta = document.getElementById('liveMeta');
+  let filter = 'top', day = 0, data = [], timer = null, failures = 0;
+  const dateStr = d => new Date(Date.now() + d * 864e5).toLocaleDateString('en-CA', { timeZone: TZ });
+
+  function setup() {
+    main.innerHTML = `<section class="setup"><h2>הלייב כמעט מוכן</h2><p>לוח התוצאות בזמן אמת יופיע כאן ברגע ששירות הנתונים יחובר.</p><a class="btn" href="scores.html">בינתיים: לוחות וטבלאות</a></section>`;
+  }
+
+  function statusCell(f) {
+    const s = f.fixture.status;
+    if (LIVE.includes(s.short) && s.short !== 'HT' && s.elapsed != null) return `<span class="st live">${s.elapsed}'${s.extra ? '+' + s.extra : ''}</span>`;
+    if (STATUS_HE[s.short]) return `<span class="st ${LIVE.includes(s.short) ? 'live' : ''}">${STATUS_HE[s.short]}</span>`;
+    const t = new Date(f.fixture.date).toLocaleTimeString('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+    return `<span class="st">${t}</span>`;
+  }
+
+  function row(f) {
+    const s = f.fixture.status.short, started = LIVE.includes(s) || DONE.includes(s) || ['AWD','WO'].includes(s);
+    const g = f.goals, hw = started && g.home > g.away, aw = started && g.away > g.home;
+    const sc = v => started && v != null ? v : '';
+    return `<li class="m ${LIVE.includes(s) ? 'is-live' : ''}">
+      ${statusCell(f)}
+      <span class="tm home ${hw ? 'win' : ''}">${esc(he(f.teams.home.name))}</span>
+      <span class="sc"><b class="${hw ? 'win' : ''}">${sc(g.home)}</b><i>${started ? ':' : '-'}</i><b class="${aw ? 'win' : ''}">${sc(g.away)}</b></span>
+      <span class="tm away ${aw ? 'win' : ''}">${esc(he(f.teams.away.name))}</span>
+    </li>`;
+  }
+
+  function render() {
+    const lid = f => f.league.id;
+    let list = data;
+    if (filter === 'live') list = data.filter(f => LIVE.includes(f.fixture.status.short));
+    else if (filter === 'il') list = data.filter(f => IL.includes(lid(f)) || f.league.country === 'Israel');
+    else if (filter === 'eu') list = data.filter(f => EU.includes(lid(f)));
+    else if (filter === 'big') list = data.filter(f => BIG.includes(lid(f)));
+    else if (filter === 'top') list = data.filter(f => ORDER.includes(lid(f)) || f.league.country === 'Israel');
+    const liveCount = data.filter(f => LIVE.includes(f.fixture.status.short)).length;
+    document.getElementById('cntLive').textContent = liveCount ? liveCount : '';
+
+    if (!list.length) {
+      main.innerHTML = `<p class="empty">${filter === 'live' ? 'אין כרגע משחקים בלייב.' : 'אין משחקים בקטגוריה הזו ביום הזה.'}${filter !== 'all' ? ' <button class="linkbtn" data-goto="all">לכל המשחקים</button>' : ''}</p>`;
+      return;
+    }
+    const groups = new Map();
+    for (const f of list) { const k = lid(f); if (!groups.has(k)) groups.set(k, { league: f.league, items: [] }); groups.get(k).items.push(f); }
+    const rank = id => { const i = ORDER.indexOf(id); return i === -1 ? 999 : i; };
+    const sorted = [...groups.values()].sort((a, b) => rank(a.league.id) - rank(b.league.id) || (a.league.country || '').localeCompare(b.league.country || '') || a.league.name.localeCompare(b.league.name));
+    const shown = filter === 'all' ? sorted.slice(0, 80) : sorted;
+    main.innerHTML = shown.map(g => {
+      g.items.sort((a, b) => (LIVE.includes(b.fixture.status.short) - LIVE.includes(a.fixture.status.short)) || a.fixture.timestamp - b.fixture.timestamp);
+      const name = LEAGUE_HE[g.league.id] || `${g.league.name}${g.league.country && g.league.country !== 'World' ? ' · ' + g.league.country : ''}`;
+      return `<section class="lg-block"><h2>${esc(name)}${g.league.round ? `<small>${esc(g.league.round.replace('Regular Season - ', 'מחזור ').replace('League Stage - ', 'מחזור '))}</small>` : ''}</h2><ul class="matches">${g.items.map(row).join('')}</ul></section>`;
+    }).join('') + (filter === 'all' && sorted.length > 80 ? `<p class="empty">מוצגות 80 הליגות הראשונות מתוך ${sorted.length}.</p>` : '');
+  }
+
+  async function load() {
+    clearTimeout(timer);
+    try {
+      const r = await fetch(`${API}fixtures?date=${dateStr(day)}&timezone=${encodeURIComponent(TZ)}`);
+      if (r.status === 503) { setup(); meta.textContent = ''; return; }
+      const j = await r.json();
+      if (j.errors && Object.keys(j.errors).length) {
+        const msg = JSON.stringify(j.errors);
+        meta.textContent = /limit|request/i.test(msg) ? 'הגענו למכסת העדכונים היומית של שירות הנתונים. התוצאות יחזרו להתעדכן מחר (או אחרי שדרוג המנוי).' : 'שירות הנתונים לא זמין כרגע. מנסים שוב...';
+      } else {
+        data = j.response || [];
+        failures = 0;
+        meta.textContent = `${data.length} משחקים · עודכן ${new Date().toLocaleTimeString('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit' })}${day === 0 ? ' · מתעדכן כל 15 שניות' : ''}`;
+        render();
+      }
+    } catch (e) {
+      failures++;
+      meta.textContent = 'בעיית חיבור. מנסים שוב...';
+    }
+    if (day === 0 && !document.hidden) timer = setTimeout(load, REFRESH * Math.min(1 + failures, 4));
+  }
+
+  document.getElementById('liveTabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    filter = b.dataset.f;
+    for (const x of document.querySelectorAll('#liveTabs button')) x.setAttribute('aria-selected', x === b);
+    render();
+  });
+  main.addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]'); if (!b) return;
+    document.querySelector(`#liveTabs [data-f="${b.dataset.goto}"]`).click();
+  });
+  document.querySelector('.day').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    day = +b.dataset.d;
+    for (const x of document.querySelectorAll('.day button')) x.setAttribute('aria-pressed', x === b);
+    main.innerHTML = '<p class="empty">טוען...</p>';
+    load();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && day === 0) load(); });
+  main.innerHTML = '<p class="empty">טוען את המשחקים...</p>';
+  load();
 }
 </script>
 
