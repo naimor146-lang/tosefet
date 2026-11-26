@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אודות וצור קשר | תוספת זמן</title>
+<meta name="description" content="מי אנחנו ואיך אנחנו עובדים.">
+<link rel="canonical" href="https://tosefet.pages.dev/about">
+<meta name="theme-color" content="#101817">
+<meta property="og:site_name" content="תוספת זמן">
+<meta property="og:locale" content="he_IL">
+<meta property="og:type" content="website">
+<meta property="og:title" content="אודות וצור קשר | תוספת זמן">
+<meta property="og:description" content="מי אנחנו ואיך אנחנו עובדים.">
+<meta property="og:url" content="https://tosefet.pages.dev/about">
+<meta property="og:image" content="https://tosefet.pages.dev/og/default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="תוספת זמן" href="feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="matchday.css">
+<link rel="stylesheet" href="pro.css">
+
+</head>
+<body class="">
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="mast"><div class="wrap">
+  <a class="wordmark" href="index.html" aria-label="תוספת זמן, דף הבית"><i dir="ltr">+3</i><span>תוספת זמן</span></a>
+  <nav aria-label="מדורים">
+    <a href="index.html">ראשי</a><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="basket.html">כדורסל</a><a href="scores.html">לוחות וטבלאות</a><a href="index.html#shorts">שורטס</a>
+  </nav>
+  <a class="onair" href="live.html">לייב</a>
+</div></header>
+
+
+<div id="main">
+
+<section class="head"><div class="wrap"><h1>אודות וצור קשר</h1><p>מי אנחנו ואיך אנחנו עובדים.</p></div></section>
+<main class="wrap page-body">
+  
+<h2>מה זה תוספת זמן</h2>
+<p>תוספת זמן הוא אתר חדשות ספורט ישראלי שמתעדכן כל שעה. המטרה פשוטה: לתת לכם את כל מה שקרה בכדורגל ובכדורסל, בישראל ובעולם, בקצרה ובלי לבזבז לכם זמן.</p>
+<h2>איך אנחנו כותבים</h2>
+<ul>
+<li>אנחנו אוספים מידע ממקורות פומביים: הודעות רשמיות של קבוצות וליגות, נתוני משחקים ודיווחים בתקשורת.</li>
+<li>כל ידיעה נכתבת מחדש, במילים שלנו. איננו מעתיקים כתבות ואיננו משתמשים בתמונות של אחרים.</li>
+<li>כשידיעה מבוססת על דיווח בלעדי של כלי תקשורת אחר, נציין אותו כמקור.</li>
+<li>תוכן שיווקי יסומן תמיד בבירור כ"תוכן שיווקי".</li>
+</ul>
+<h2>מדיניות תיקונים</h2>
+<p>אם מצאתם טעות, נתקן אותה בהקדם ונציין בכתבה שהיא עודכנה.</p>
+<h2 id="contact">צור קשר</h2>
+<p>פרטי הקשר יפורסמו כאן בקרוב.</p>
+</main>
+
+</div>
+
+
+
+<footer>
+  <div class="wrap">
+    <div><b>תוספת זמן</b>כל מה שקרה בספורט, כל שעה. המידע נאסף ממקורות פומביים ונכתב על ידי מערכת תוספת זמן.</div>
+    <div><b>כדורגל</b><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="scores.html#il">טבלאות ולוחות</a></div>
+    <div><b>כדורסל</b><a href="basket.html">חדשות כדורסל</a><a href="scores.html#hoops">יורוליג ו־NBA</a><a href="live.html">לייב</a></div>
+    <div><b>האתר</b><a href="about.html">אודות וצור קשר</a><a href="advertise.html">פרסמו אצלנו</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></div>
+    <div class="legal"><span>© 2026 תוספת זמן</span><span>עודכן יום חמישי · 26.11.2026 · 21:55</span></div>
+  </div>
+</footer>
+<script>
+{
+  for (const b of document.querySelectorAll('[data-soon]')) b.addEventListener('click', () => {
+    const m = b.parentElement.querySelector('.cta-msg'); if (m) m.textContent = 'ערוץ הווטסאפ ייפתח בקרוב.';
+  });
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'הקישור הועתק'; }
+    catch (e) { b.textContent = b.dataset.copy; }
+  });
+}
+</script>
+
+</body>
+</html>

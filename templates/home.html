@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% from "macros.html" import poster_style, pimg, teams, row, ad, rail %}
+{% block content %}
+<main>
+  <div class="wrap">
+    <h1 class="sr">{{ h1 }}</h1>
+    <div class="section-title"><h2>{{ heading }}</h2><span>{{ updated_label }}</span></div>
+
+    {% if lead %}
+    <section class="hero" aria-label="הכתבות הראשיות">
+      <a class="poster lead has-img" href="{{ root }}a/{{ lead.slug }}.html" style="{{ poster_style(lead, root) }}">
+        {{ pimg(lead, root, true) }}
+        {{ teams(lead.teams) }}
+        <div class="body">
+          <span class="cat">{% if lead_tag %}<span class="live-tag">{{ lead_tag }}</span> · {% endif %}{{ lead.kicker }}</span>
+          <h2 class="lead-title">{{ (lead.hero_title or lead.title)|br }}</h2>
+          <p>{{ lead.summary }}</p>
+          <span class="by">מערכת {{ site.name }} · <time datetime="{{ lead.time }}">{{ lead.label }}</time></span>
+        </div>
+      </a>
+      {% if side %}
+      <div class="side">
+        {% for x in side %}
+        <a class="poster has-img" href="{{ root }}a/{{ x.slug }}.html" style="{{ poster_style(x, root) }}">
+          {{ pimg(x, root, true) }}
+          {{ teams(x.teams) }}
+          <div class="big">{{ x.big }}</div>
+          <div class="body"><span class="cat">{{ x.kicker }}</span><h3>{{ x.title }}</h3></div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {{ ad('wide', root) }}
+
+    <div class="cols">
+      <section class="sec" id="feed" aria-labelledby="feedT">
+        <div class="sec-h"><h2 id="feedT">{{ feed_title }}</h2><span class="sub">מתעדכן כל שעה</span></div>
+        {% if feed %}
+        <ol class="feed">{% for f in feed %}{{ row(f, root) }}{% endfor %}</ol>
+        {% else %}
+        <p class="empty">עוד אין כאן ידיעות. הן יופיעו בעדכון הקרוב.</p>
+        {% endif %}
+      </section>
+      <aside class="rail sec">
+        {{ ad('box', root) }}
+        {{ rail(hot, table, fixtures, root) }}
+      </aside>
+    </div>
+
+    {% if shorts %}
+    <section class="sec" id="shorts" aria-labelledby="shT">
+      <div class="sec-h"><h2 id="shT">שורטס</h2><span class="sub">דקה של ספורט, כל ערב</span></div>
+      <div class="shorts">
+        {% for s in shorts %}
+        <div class="poster short has-img" style="{{ poster_style(s, root) }}">{{ pimg(s, root) }}
+          <span class="soon">בקרוב</span><div class="big">{{ s.big }}</div><span class="play" aria-hidden="true"></span>
+          <h3>{{ s.title }}</h3>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

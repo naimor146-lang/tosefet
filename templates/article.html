@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% from "macros.html" import poster_style, pimg, teams, row, ad, rail %}
+{% block content %}
+<main class="wrap article-grid">
+  <article class="story">
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="{{ root }}index.html">ראשי</a><span aria-hidden="true">›</span><a href="{{ root }}{{ art.sec }}.html">{{ sec_name }}</a></nav>
+    <header class="story-head">
+      <span class="kicker">{{ art.kicker }}</span>
+      <h1>{{ art.title }}</h1>
+      <p class="dek">{{ art.summary }}</p>
+      <div class="byline">מאת: מערכת {{ site.name }} · <time datetime="{{ art.time }}">{{ art.full_label }}</time></div>
+    </header>
+    <figure class="poster story-poster has-img" style="{{ poster_style(art, root) }}" aria-hidden="true">
+      {{ pimg(art, root, true) }}
+      {{ teams(art.teams) }}
+      <div class="big">{{ art.big }}</div>
+    </figure>
+    <div class="prose">
+      {% for p in art.body %}
+        <p>{{ p }}</p>
+        {% if loop.index == 2 and art.body|length > 2 %}{{ ad('inline', root) }}{% endif %}
+      {% endfor %}
+    </div>
+    <div class="share" aria-label="שיתוף הכתבה">
+      <span>שתפו:</span>
+      <a class="sh wa" href="https://wa.me/?text={{ (art.title ~ ' ' ~ canonical)|urlencode }}">וואטסאפ</a>
+      <a class="sh tg" href="https://t.me/share/url?url={{ canonical|urlencode }}&text={{ art.title|urlencode }}">טלגרם</a>
+      <a class="sh fb" href="https://www.facebook.com/sharer/sharer.php?u={{ canonical|urlencode }}">פייסבוק</a>
+      <a class="sh x" href="https://twitter.com/intent/tweet?text={{ art.title|urlencode }}&url={{ canonical|urlencode }}">X</a>
+      <button class="sh copy" type="button" data-copy="{{ canonical }}">העתקת קישור</button>
+    </div>
+    <p class="fixnote">מצאתם טעות? כתבו לנו דרך <a href="{{ root }}about.html#contact">עמוד יצירת הקשר</a> ונתקן.</p>
+  </article>
+  <aside class="rail">
+    {{ ad('box', root) }}
+    {{ rail(hot, table, fixtures, root) }}
+  </aside>
+  <section class="sec more" aria-labelledby="moreT">
+    <div class="sec-h"><h2 id="moreT">עוד בתוספת</h2></div>
+    <ol class="feed">{% for f in more %}{{ row(f, root) }}{% endfor %}</ol>
+  </section>
+</main>
+{% endblock %}

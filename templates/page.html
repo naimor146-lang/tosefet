@@ -1,0 +1,7 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="head"><div class="wrap"><h1>{{ heading }}</h1>{% if intro %}<p>{{ intro }}</p>{% endif %}</div></section>
+<main class="wrap page-body">
+  {{ body|safe }}
+</main>
+{% endblock %}

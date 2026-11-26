@@ -1,0 +1,53 @@
+{% macro poster_style(x, root) -%}
+--a:{{ x.a }};--b:{{ x.b }}
+{%- endmacro %}
+
+{% macro pimg(x, root, eager=false) -%}
+<img class="pimg" src="{{ root }}img/{{ x.photo }}" alt=""{% if not eager %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
+{% macro teams(t) -%}
+{% if t %}<div class="teams"><span>{{ t[0] }}</span><span>{{ t[1] }}</span></div>{% endif %}
+{%- endmacro %}
+
+{% macro row(f, root) -%}
+<li class="row" id="{{ f.slug }}">
+  <a class="poster thumb has-img" href="{{ root }}a/{{ f.slug }}.html" style="{{ poster_style(f, root) }}" tabindex="-1" aria-hidden="true">{{ pimg(f, root) }}<div class="big">{{ f.big }}</div></a>
+  <div>
+    <div class="meta"><span class="k">{{ f.kicker }}</span><time datetime="{{ f.time }}">{{ f.label }}</time></div>
+    <h3><a href="{{ root }}a/{{ f.slug }}.html">{{ f.title }}</a></h3>
+    <p>{{ f.summary }}</p>
+  </div>
+</li>
+{%- endmacro %}
+
+{% macro ad(kind, root, label='פרסומת') -%}
+<aside class="ad ad-{{ kind }}" aria-label="{{ label }}">
+  <span class="ad-label">{{ label }}</span>
+  <a class="house" href="{{ root }}advertise.html">
+    <b>המותג שלך כאן</b>
+    <span>מגיעים לאוהדי ספורט ישראלים, כל שעה, בכל מכשיר.</span>
+    <em>פרסמו בתוספת זמן</em>
+  </a>
+</aside>
+{%- endmacro %}
+
+{% macro rail(hot, table, fixtures, root) -%}
+<section class="box" aria-labelledby="hotT">
+  <h2 id="hotT">בקרוב באתר</h2>
+  <ol class="hot">{% for h in hot %}<li>{{ h }}</li>{% endfor %}</ol>
+</section>
+<section class="box" aria-labelledby="tblT">
+  <h2 id="tblT">{{ table.title }}</h2>
+  <table>
+    <thead><tr><th>קבוצה</th><th class="n">מש'</th><th class="n">הפרש</th><th class="n">נק'</th></tr></thead>
+    <tbody>{% for r in table.rows %}<tr><td><span class="pos">{{ loop.index }}</span><span class="sw" style="background:{{ r[1] }}"></span>{{ r[0] }}</td><td class="n">{{ r[2] }}</td><td class="n" dir="ltr">{{ r[3] }}</td><td class="n"><b>{{ r[4] }}</b></td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="src-note">{{ table.note }} · <a href="{{ root }}scores.html">לטבלה המלאה</a></p>
+</section>
+<section class="box" aria-labelledby="fxT">
+  <h2 id="fxT">המשחקים הבאים</h2>
+  <ul class="fx">{% for f in fixtures %}<li><span>{{ f[0] }}</span><span class="d">{{ f[1] }}</span></li>{% endfor %}</ul>
+  <p class="src-note">לפי שעון ישראל</p>
+</section>
+{%- endmacro %}

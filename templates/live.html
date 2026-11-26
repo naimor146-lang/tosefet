@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="head">
+  <div class="wrap">
+    <div>
+      <h1><span class="dot" aria-hidden="true"></span>לייב</h1>
+      <p>מרכז המשחקים של תוספת זמן. כאן תוכלו לעקוב אחרי שערים, כרטיסים והרכבים.</p>
+    </div>
+  </div>
+</section>
+<main class="wrap"><aside class="sponsor" aria-label="חסות"><span>הלייב בחסות</span><a href="advertise.html">המותג שלך כאן</a></aside><div id="liveMain"></div></main>
+{% endblock %}
+{% block scripts %}
+<script>
+{
+  // ======== ההגדרה היחידה שצריך למלא ========
+  // הכתובת של המתווך ב-Cloudflare, למשל: https://tosefet-live.yourname.workers.dev/
+  const PROXY_URL = '';
+  // ===========================================
+
+  const main = document.getElementById('liveMain');
+  if (!PROXY_URL) {
+    main.innerHTML = `
+      <section class="setup">
+        <h2>הלייב כמעט מוכן</h2>
+        <p>לוח התוצאות יופיע כאן ברגע שנחבר את שירות הנתונים.</p>
+        <p>בינתיים, הלוחות והטבלאות של הליגות זמינים כאן:</p>
+        <a class="btn" href="scores.html">ללוחות והטבלאות</a>
+      </section>`;
+  } else {
+    const url = PROXY_URL.endsWith('/') ? PROXY_URL : PROXY_URL + '/';
+    const board = document.createElement('div');
+    board.className = 'board';
+    const games = document.createElement('api-sports-widget');
+    games.setAttribute('data-type', 'games');
+    const cfg = document.createElement('api-sports-widget');
+    const attrs = {
+      'data-type': 'config',
+      'data-sport': 'football',
+      'data-key': '',
+      'data-url-football': url,
+      'data-lang': 'en',
+      'data-theme': 'dark',
+      'data-refresh': '20',
+      'data-show-logos': 'true',
+      'data-favorite': 'true',
+      'data-show-errors': 'false',
+      'data-standings': 'true',
+      'data-target-game': 'modal',
+      'data-target-standings': 'modal'
+    };
+    for (const [k, v] of Object.entries(attrs)) cfg.setAttribute(k, v);
+    board.append(games, cfg);
+    main.append(board);
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://widgets.api-sports.io/3.1.0/widgets.js';
+    document.body.append(s);
+  }
+}
+</script>
+{% endblock %}

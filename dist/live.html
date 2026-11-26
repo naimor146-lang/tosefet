@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לייב | תוספת זמן</title>
+<meta name="description" content="כל משחקי הכדורגל של היום, עם תוצאות שמתעדכנות בזמן אמת.">
+<link rel="canonical" href="https://tosefet.pages.dev/live">
+<meta name="theme-color" content="#101817">
+<meta property="og:site_name" content="תוספת זמן">
+<meta property="og:locale" content="he_IL">
+<meta property="og:type" content="website">
+<meta property="og:title" content="לייב | תוספת זמן">
+<meta property="og:description" content="כל משחקי הכדורגל של היום, עם תוצאות שמתעדכנות בזמן אמת.">
+<meta property="og:url" content="https://tosefet.pages.dev/live">
+<meta property="og:image" content="https://tosefet.pages.dev/og/default.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="תוספת זמן" href="feed.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="matchday.css">
+<link rel="stylesheet" href="pro.css">
+
+</head>
+<body class="">
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="mast"><div class="wrap">
+  <a class="wordmark" href="index.html" aria-label="תוספת זמן, דף הבית"><i dir="ltr">+3</i><span>תוספת זמן</span></a>
+  <nav aria-label="מדורים">
+    <a href="index.html">ראשי</a><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="basket.html">כדורסל</a><a href="scores.html">לוחות וטבלאות</a><a href="index.html#shorts">שורטס</a>
+  </nav>
+  <a class="onair" href="live.html" aria-current="page">לייב</a>
+</div></header>
+
+
+<div id="main">
+
+<section class="head">
+  <div class="wrap">
+    <div>
+      <h1><span class="dot" aria-hidden="true"></span>לייב</h1>
+      <p>מרכז המשחקים של תוספת זמן. כאן תוכלו לעקוב אחרי שערים, כרטיסים והרכבים.</p>
+    </div>
+  </div>
+</section>
+<main class="wrap"><aside class="sponsor" aria-label="חסות"><span>הלייב בחסות</span><a href="advertise.html">המותג שלך כאן</a></aside><div id="liveMain"></div></main>
+
+</div>
+
+
+
+<footer>
+  <div class="wrap">
+    <div><b>תוספת זמן</b>כל מה שקרה בספורט, כל שעה. המידע נאסף ממקורות פומביים ונכתב על ידי מערכת תוספת זמן.</div>
+    <div><b>כדורגל</b><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="scores.html#il">טבלאות ולוחות</a></div>
+    <div><b>כדורסל</b><a href="basket.html">חדשות כדורסל</a><a href="scores.html#hoops">יורוליג ו־NBA</a><a href="live.html">לייב</a></div>
+    <div><b>האתר</b><a href="about.html">אודות וצור קשר</a><a href="advertise.html">פרסמו אצלנו</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></div>
+    <div class="legal"><span>© 2026 תוספת זמן</span><span>עודכן יום חמישי · 26.11.2026 · 21:55</span></div>
+  </div>
+</footer>
+<script>
+{
+  for (const b of document.querySelectorAll('[data-soon]')) b.addEventListener('click', () => {
+    const m = b.parentElement.querySelector('.cta-msg'); if (m) m.textContent = 'ערוץ הווטסאפ ייפתח בקרוב.';
+  });
+  for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'הקישור הועתק'; }
+    catch (e) { b.textContent = b.dataset.copy; }
+  });
+}
+</script>
+
+<script>
+{
+  // ======== ההגדרה היחידה שצריך למלא ========
+  // הכתובת של המתווך ב-Cloudflare, למשל: https://tosefet-live.yourname.workers.dev/
+  const PROXY_URL = '';
+  // ===========================================
+
+  const main = document.getElementById('liveMain');
+  if (!PROXY_URL) {
+    main.innerHTML = `
+      <section class="setup">
+        <h2>הלייב כמעט מוכן</h2>
+        <p>לוח התוצאות יופיע כאן ברגע שנחבר את שירות הנתונים.</p>
+        <p>בינתיים, הלוחות והטבלאות של הליגות זמינים כאן:</p>
+        <a class="btn" href="scores.html">ללוחות והטבלאות</a>
+      </section>`;
+  } else {
+    const url = PROXY_URL.endsWith('/') ? PROXY_URL : PROXY_URL + '/';
+    const board = document.createElement('div');
+    board.className = 'board';
+    const games = document.createElement('api-sports-widget');
+    games.setAttribute('data-type', 'games');
+    const cfg = document.createElement('api-sports-widget');
+    const attrs = {
+      'data-type': 'config',
+      'data-sport': 'football',
+      'data-key': '',
+      'data-url-football': url,
+      'data-lang': 'en',
+      'data-theme': 'dark',
+      'data-refresh': '20',
+      'data-show-logos': 'true',
+      'data-favorite': 'true',
+      'data-show-errors': 'false',
+      'data-standings': 'true',
+      'data-target-game': 'modal',
+      'data-target-standings': 'modal'
+    };
+    for (const [k, v] of Object.entries(attrs)) cfg.setAttribute(k, v);
+    board.append(games, cfg);
+    main.append(board);
+    const s = document.createElement('script');
+    s.type = 'module';
+    s.src = 'https://widgets.api-sports.io/3.1.0/widgets.js';
+    document.body.append(s);
+  }
+}
+</script>
+
+</body>
+</html>
