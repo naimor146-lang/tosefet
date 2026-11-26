@@ -91,7 +91,18 @@
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!dismissed && !standalone) bar.hidden = false; });
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (ios && !standalone && !dismissed) { bar.hidden = false; document.getElementById('installHint').textContent = 'בספארי: לחצו על "שיתוף" ואז "הוספה למסך הבית"'; btn.hidden = true; }
-  btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; bar.hidden = true; });
+  const hint = document.getElementById('installHint');
+  const manual = () => { hint.textContent = ios ? 'בספארי: "שיתוף" ⬆️ ואז "הוספה למסך הבית"' : 'בכרום: תפריט ⋮ למעלה ואז "הוספה למסך הבית" / "התקנת אפליקציה"'; };
+  // inside WhatsApp / Instagram / Facebook the phone can't install – ask to open in the real browser
+  if (/WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\//i.test(navigator.userAgent) && !standalone && !dismissed) {
+    bar.hidden = false; btn.hidden = true;
+    hint.textContent = ios ? 'כדי להתקין: פתחו את הקישור בספארי' : 'כדי להתקין: ⋮ למעלה ואז "פתח בכרום"';
+  }
+  btn.addEventListener('click', async () => {
+    if (!deferred) { manual(); return; }
+    try { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === 'accepted') bar.hidden = true; else manual(); }
+    catch (e) { manual(); }
+  });
   document.getElementById('installX').addEventListener('click', () => { bar.hidden = true; try { localStorage.setItem('tz-install', 'no'); } catch (e) {} });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
