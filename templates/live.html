@@ -13,21 +13,19 @@
 {% block scripts %}
 <script>
 {
-  // ======== ההגדרה היחידה שצריך למלא ========
-  // הכתובת של המתווך ב-Cloudflare, למשל: https://tosefet-live.yourname.workers.dev/
-  const PROXY_URL = '';
-  // ===========================================
+  const PROXY_URL = '/api/football/';   // שרת התוצאות של האתר עצמו (functions/api/football)
 
   const main = document.getElementById('liveMain');
-  if (!PROXY_URL) {
+  const setup = () => {
     main.innerHTML = `
       <section class="setup">
         <h2>הלייב כמעט מוכן</h2>
-        <p>לוח התוצאות יופיע כאן ברגע שנחבר את שירות הנתונים.</p>
+        <p>לוח התוצאות בזמן אמת יופיע כאן ברגע ששירות הנתונים יחובר.</p>
         <p>בינתיים, הלוחות והטבלאות של הליגות זמינים כאן:</p>
         <a class="btn" href="scores.html">ללוחות והטבלאות</a>
       </section>`;
-  } else {
+  };
+  const start = () => {
     const url = PROXY_URL.endsWith('/') ? PROXY_URL : PROXY_URL + '/';
     const board = document.createElement('div');
     board.className = 'board';
@@ -41,7 +39,7 @@
       'data-url-football': url,
       'data-lang': 'en',
       'data-theme': 'dark',
-      'data-refresh': '20',
+      'data-refresh': '15',
       'data-show-logos': 'true',
       'data-favorite': 'true',
       'data-show-errors': 'false',
@@ -56,7 +54,8 @@
     s.type = 'module';
     s.src = 'https://widgets.api-sports.io/3.1.0/widgets.js';
     document.body.append(s);
-  }
+  };
+  fetch(PROXY_URL + 'status').then(r => r.ok ? start() : setup()).catch(setup);
 }
 </script>
 {% endblock %}
