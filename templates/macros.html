@@ -41,7 +41,7 @@
   <h2 id="tblT">{{ table.title }}</h2>
   <table>
     <thead><tr><th>קבוצה</th><th class="n">מש'</th><th class="n">הפרש</th><th class="n">נק'</th></tr></thead>
-    <tbody>{% for r in table.rows %}<tr><td><span class="pos">{{ loop.index }}</span><span class="sw" style="background:{{ r[1] }}"></span>{{ r[0] }}</td><td class="n">{{ r[2] }}</td><td class="n" dir="ltr">{{ r[3] }}</td><td class="n"><b>{{ r[4] }}</b></td></tr>{% endfor %}</tbody>
+    <tbody>{% for r in table.rows %}<tr><td><span class="pos">{{ loop.index }}</span><span class="sw" style="background:{{ r[1] }}"></span>{% if table.links and table.links[loop.index0] %}<a href="{{ root }}team/{{ table.links[loop.index0] }}.html">{{ r[0] }}</a>{% else %}{{ r[0] }}{% endif %}</td><td class="n">{{ r[2] }}</td><td class="n" dir="ltr">{{ r[3] }}</td><td class="n"><b>{{ r[4] }}</b></td></tr>{% endfor %}</tbody>
   </table>
   <p class="src-note">{{ table.note }} · <a href="{{ root }}scores.html">לטבלה המלאה</a></p>
 </section>

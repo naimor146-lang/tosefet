@@ -18,6 +18,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="תוספת זמן">
 <link rel="alternate" type="application/rss+xml" title="תוספת זמן" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,7 +35,7 @@
 <header class="mast"><div class="wrap">
   <a class="wordmark" href="index.html" aria-label="תוספת זמן, דף הבית"><i dir="ltr">+3</i><span>תוספת זמן</span></a>
   <nav aria-label="מדורים">
-    <a href="index.html">ראשי</a><a href="il.html">כדורגל ישראלי</a><a href="eu.html" aria-current="page">כדורגל עולמי</a><a href="basket.html">כדורסל</a><a href="scores.html">לוחות וטבלאות</a><a href="index.html#shorts">שורטס</a>
+    <a href="index.html">ראשי</a><a href="il.html">כדורגל ישראלי</a><a href="eu.html" aria-current="page">כדורגל עולמי</a><a href="basket.html">כדורסל</a><a href="scores.html">לוחות וטבלאות</a><a href="teams.html">קבוצות</a><a href="index.html#shorts">שורטס</a>
   </nav>
   <a class="onair" href="live.html">לייב</a>
 </div></header>
@@ -115,7 +118,7 @@
   <h2 id="tblT">ליגת העל · הצמרת</h2>
   <table>
     <thead><tr><th>קבוצה</th><th class="n">מש'</th><th class="n">הפרש</th><th class="n">נק'</th></tr></thead>
-    <tbody><tr><td><span class="pos">1</span><span class="sw" style="background:#e30613"></span>הפועל ת&#34;א</td><td class="n">10</td><td class="n" dir="ltr">+15</td><td class="n"><b>25</b></td></tr><tr><td><span class="pos">2</span><span class="sw" style="background:#ffd200"></span>מכבי ת&#34;א</td><td class="n">10</td><td class="n" dir="ltr">+21</td><td class="n"><b>24</b></td></tr><tr><td><span class="pos">3</span><span class="sw" style="background:#d71920"></span>הפועל באר שבע</td><td class="n">10</td><td class="n" dir="ltr">+9</td><td class="n"><b>22</b></td></tr><tr><td><span class="pos">4</span><span class="sw" style="background:#f5d000"></span>בית&#34;ר ירושלים</td><td class="n">10</td><td class="n" dir="ltr">+3</td><td class="n"><b>18</b></td></tr><tr><td><span class="pos">5</span><span class="sw" style="background:#00703c"></span>מכבי חיפה</td><td class="n">10</td><td class="n" dir="ltr">+1</td><td class="n"><b>18</b></td></tr></tbody>
+    <tbody><tr><td><span class="pos">1</span><span class="sw" style="background:#e30613"></span><a href="team/hapoel-tel-aviv.html">הפועל ת&#34;א</a></td><td class="n">10</td><td class="n" dir="ltr">+15</td><td class="n"><b>25</b></td></tr><tr><td><span class="pos">2</span><span class="sw" style="background:#ffd200"></span><a href="team/maccabi-tel-aviv.html">מכבי ת&#34;א</a></td><td class="n">10</td><td class="n" dir="ltr">+21</td><td class="n"><b>24</b></td></tr><tr><td><span class="pos">3</span><span class="sw" style="background:#d71920"></span><a href="team/hapoel-beer-sheva.html">הפועל באר שבע</a></td><td class="n">10</td><td class="n" dir="ltr">+9</td><td class="n"><b>22</b></td></tr><tr><td><span class="pos">4</span><span class="sw" style="background:#f5d000"></span><a href="team/beitar-jerusalem.html">בית&#34;ר ירושלים</a></td><td class="n">10</td><td class="n" dir="ltr">+3</td><td class="n"><b>18</b></td></tr><tr><td><span class="pos">5</span><span class="sw" style="background:#00703c"></span><a href="team/maccabi-haifa.html">מכבי חיפה</a></td><td class="n">10</td><td class="n" dir="ltr">+1</td><td class="n"><b>18</b></td></tr></tbody>
   </table>
   <p class="src-note">אחרי 10 מחזורים · <a href="scores.html">לטבלה המלאה</a></p>
 </section>
@@ -148,12 +151,20 @@
 </section>
 
 
+<div class="install" id="install" hidden>
+  <div class="wrap">
+    <span class="install-ic" aria-hidden="true" dir="ltr">+3</span>
+    <span class="install-txt"><b>תוספת זמן באפליקציה</b><small id="installHint">אייקון במסך הבית, נפתח במסך מלא</small></span>
+    <button class="btn" type="button" id="installBtn">התקנה</button>
+    <button class="install-x" type="button" id="installX" aria-label="סגירה">×</button>
+  </div>
+</div>
 <footer>
   <div class="wrap">
     <div><b>תוספת זמן</b>כל מה שקרה בספורט, כל שעה. המידע נאסף ממקורות פומביים ונכתב על ידי מערכת תוספת זמן.</div>
     <div><b>כדורגל</b><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="scores.html#il">טבלאות ולוחות</a></div>
     <div><b>כדורסל</b><a href="basket.html">חדשות כדורסל</a><a href="scores.html#hoops">יורוליג ו־NBA</a><a href="live.html">לייב</a></div>
-    <div><b>האתר</b><a href="about.html">אודות וצור קשר</a><a href="advertise.html">פרסמו אצלנו</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></div>
+    <div><b>האתר</b><a href="teams.html">כל הקבוצות</a><a href="about.html">אודות וצור קשר</a><a href="advertise.html">פרסמו אצלנו</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></div>
     <div class="legal"><span>© 2026 תוספת זמן</span><span>עודכן יום חמישי · 26.11.2026 · 22:25</span></div>
   </div>
 </footer>
@@ -162,6 +173,17 @@
   for (const b of document.querySelectorAll('[data-soon]')) b.addEventListener('click', () => {
     const m = b.parentElement.querySelector('.cta-msg'); if (m) m.textContent = 'ערוץ הווטסאפ ייפתח בקרוב.';
   });
+  // app install
+  const bar = document.getElementById('install'), btn = document.getElementById('installBtn');
+  let dismissed = false; try { dismissed = localStorage.getItem('tz-install') === 'no'; } catch (e) {}
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let deferred = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!dismissed && !standalone) bar.hidden = false; });
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios && !standalone && !dismissed) { bar.hidden = false; document.getElementById('installHint').textContent = 'בספארי: לחצו על "שיתוף" ואז "הוספה למסך הבית"'; btn.hidden = true; }
+  btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; bar.hidden = true; });
+  document.getElementById('installX').addEventListener('click', () => { bar.hidden = true; try { localStorage.setItem('tz-install', 'no'); } catch (e) {} });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'הקישור הועתק'; }
     catch (e) { b.textContent = b.dataset.copy; }

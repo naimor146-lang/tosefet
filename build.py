@@ -26,7 +26,30 @@ SECTIONS = {
     'basket': ('כדורסל', 'ליגת ווינר, יורוליג ו־NBA.'),
 }
 NAV = [('home', 'index.html', 'ראשי'), ('il', 'il.html', 'כדורגל ישראלי'), ('eu', 'eu.html', 'כדורגל עולמי'),
-       ('basket', 'basket.html', 'כדורסל'), ('scores', 'scores.html', 'לוחות וטבלאות'), ('shorts', 'index.html#shorts', 'שורטס')]
+       ('basket', 'basket.html', 'כדורסל'), ('scores', 'scores.html', 'לוחות וטבלאות'), ('teams', 'teams.html', 'קבוצות'), ('shorts', 'index.html#shorts', 'שורטס')]
+# קבוצות ישראליות שמקבלות עמוד משלהן: slug, שם, צבע, כינויים לזיהוי בכתבות
+TEAMS = [
+    ('maccabi-tel-aviv', 'מכבי תל אביב', '#ffd200', ['מכבי ת"א', 'מכבי תל אביב']),
+    ('hapoel-tel-aviv', 'הפועל תל אביב', '#e30613', ['הפועל ת"א', 'הפועל תל אביב']),
+    ('maccabi-haifa', 'מכבי חיפה', '#00703c', ['מכבי חיפה']),
+    ('hapoel-beer-sheva', 'הפועל באר שבע', '#d71920', ['הפועל באר שבע', 'באר שבע', 'הפועל ב"ש']),
+    ('beitar-jerusalem', 'בית"ר ירושלים', '#f5d000', ['בית"ר ירושלים', 'בית"ר']),
+    ('hapoel-jerusalem', 'הפועל ירושלים', '#e4002b', ['הפועל ירושלים']),
+    ('maccabi-netanya', 'מכבי נתניה', '#ffd400', ['מכבי נתניה', 'נתניה']),
+    ('maccabi-petah-tikva', 'מכבי פתח תקווה', '#0055a4', ['מכבי פתח תקווה', 'מכבי פ"ת']),
+    ('hapoel-petah-tikva', 'הפועל פתח תקווה', '#0057b8', ['הפועל פתח תקווה', 'הפועל פ"ת']),
+    ('hapoel-haifa', 'הפועל חיפה', '#e30613', ['הפועל חיפה']),
+    ('bnei-sakhnin', 'בני סכנין', '#e30613', ['בני סכנין', 'סכנין']),
+    ('ironi-kiryat-shmona', 'עירוני קריית שמונה', '#0057b8', ['קריית שמונה', 'ק"ש']),
+    ('ironi-tiberias', 'עירוני טבריה', '#0057b8', ['עירוני טבריה', 'טבריה']),
+    ('hapoel-ramat-gan', 'הפועל רמת גן', '#e30613', ['הפועל רמת גן']),
+]
+
+def teams_in(a):
+    """אילו קבוצות ישראליות מוזכרות בכתבה (בשדה teams, בכותרת או בגוף)"""
+    text = ' '.join([' '.join(a.get('teams') or []), a['title'], a['summary'], ' '.join(a['body'])])
+    return [t for t in TEAMS if any(al in text for al in t[3])]
+
 DAYS = ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון']
 HEX = re.compile(r'^#[0-9a-fA-F]{3,8}$')
 PHOTO = re.compile(r'^[\w.-]+\.(jpe?g|png|webp)$')
@@ -183,6 +206,7 @@ def main():
         check_article(a)
         t = datetime.fromisoformat(a['time'])
         a['_dt'] = t; a['label'] = short_label(t, now); a['full_label'] = full_label(t)
+        a['team_links'] = [{'slug': t[0], 'name': t[1], 'color': t[2]} for t in teams_in(a)]
     arts.sort(key=lambda a: a['_dt'], reverse=True)
     by_slug = {a['slug']: a for a in arts}
     for s in data['shorts']:
@@ -193,9 +217,14 @@ def main():
         except ValueError: hw = aw = False
         m['hc'] = ('w' if hw else 'l') if fin else ''; m['ac'] = ('w' if aw else 'l') if fin else ''
 
+    by_name = {}
+    for t in TEAMS:
+        for al in [t[1]] + t[3]: by_name.setdefault(al, t[0])
+    data['table']['links'] = [by_name.get(r[0]) for r in data['table']['rows']]
+
     if os.path.isdir(DIST): shutil.rmtree(DIST)
     shutil.copytree(STATIC, DIST)
-    os.makedirs(os.path.join(DIST, 'a')); os.makedirs(os.path.join(DIST, 'og'))
+    for d_ in ('a', 'og', 'team'): os.makedirs(os.path.join(DIST, d_))
 
     env = Environment(loader=FileSystemLoader(os.path.join(BASE, 'templates')), autoescape=select_autoescape(['html']))
     from markupsafe import Markup, escape
@@ -251,6 +280,25 @@ def main():
                og_image=f"{site_url}/og/{a['slug']}.jpg", art=a, sec_name=SECTIONS[a['sec']][0], more=more, jsonld=ld)
         pages.append((f"a/{a['slug']}", a['_dt']))
 
+    # team pages (only teams that have stories, so Google never sees empty pages)
+    team_pages = []
+    for slug, name, color, _ in TEAMS:
+        items = [a for a in arts if any(t['slug'] == slug for t in a['team_links'])]
+        if not items: continue
+        team_pages.append({'slug': slug, 'name': name, 'color': color, 'count': len(items)})
+        render('home.html', f'team/{slug}.html', root='../', page_title=f"{name}: חדשות, תוצאות ועדכונים | {site['name']}",
+               description=f"כל החדשות על {name}: תוצאות, העברות, פציעות ועדכונים, כל שעה בתוספת זמן.",
+               canonical=f'{site_url}/team/{slug}', active='', h1=f'{name} – חדשות ועדכונים', heading=name,
+               lead=items[0], lead_tag=None, side=[], feed=items[1:], feed_title=f'עוד על {name}', shorts=[])
+        pages.append((f'team/{slug}', items[0]['_dt']))
+    teams_html = '<div class="team-grid">' + ''.join(
+        f'<a class="team-card" href="team/{t["slug"]}.html"><span class="sw" style="background:{t["color"]}"></span><b>{html.escape(t["name"])}</b><small>{t["count"]} כתבות</small></a>'
+        for t in team_pages) + '</div>'
+    render('page.html', 'teams.html', page_title=f"קבוצות | {site['name']}", description='עמוד לכל קבוצה: כל החדשות, התוצאות והעדכונים.',
+           canonical=f'{site_url}/teams', active='teams', heading='הקבוצות', intro='בחרו קבוצה וקבלו את כל מה שקרה איתה.',
+           body=teams_html, show_strip=False, show_cta=True)
+    pages.append(('teams', now))
+
     # scores + live
     render('scores.html', 'scores.html', page_title=f"לוחות וטבלאות | {site['name']}", description='לוחות משחקים, תוצאות וטבלאות: ליגת העל, גביעי אירופה, הליגות הגדולות, יורוליג ו־NBA.',
            canonical=f'{site_url}/scores', active='scores', show_strip=False)
@@ -263,6 +311,23 @@ def main():
         render('page.html', f'{key}.html', root='/' if key == '404' else '', page_title=f"{heading} | {site['name']}", description=intro, canonical=f'{site_url}/{key}',
                active='', heading=heading, intro=intro, body=body, show_strip=False, show_cta=key == 'advertise')
         if key != '404': pages.append((key, now))
+
+    # app (PWA): manifest, icons, service worker
+    for size in (192, 512):
+        ic = Image.new('RGB', (size, size), (193, 247, 85)); dr = ImageDraw.Draw(ic)
+        dr.text((size // 2, size // 2), '+3', font=font(int(size * 0.5), 800), fill=(21, 36, 24), anchor='mm')
+        ic.save(os.path.join(DIST, f'icon-{size}.png'))
+    json.dump({'name': site['name'], 'short_name': site['name'], 'description': site['description'], 'lang': 'he', 'dir': 'rtl',
+               'start_url': '/', 'scope': '/', 'display': 'standalone', 'background_color': '#0b1010', 'theme_color': '#101817',
+               'icons': [{'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+                         {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'}]},
+              open(os.path.join(DIST, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False)
+    with open(os.path.join(DIST, 'sw.js'), 'w') as f:
+        f.write("// network-first: always fresh news, last copy when offline\n"
+                "self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));\n"
+                "self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin))return;"
+                "e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open('tz1').then(x=>x.put(e.request,c));return r})"
+                ".catch(()=>caches.match(e.request)))});\n")
 
     # favicon
     with open(os.path.join(DIST, 'favicon.svg'), 'w') as f:

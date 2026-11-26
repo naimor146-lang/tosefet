@@ -8,6 +8,7 @@
       <span class="kicker">{{ art.kicker }}</span>
       <h1>{{ art.title }}</h1>
       <p class="dek">{{ art.summary }}</p>
+      {% if art.team_links %}<div class="chips">{% for t in art.team_links %}<a class="chip-team" href="{{ root }}team/{{ t.slug }}.html"><span class="sw" style="background:{{ t.color }}"></span>{{ t.name }}</a>{% endfor %}</div>{% endif %}
       <div class="byline">מאת: מערכת {{ site.name }} · <time datetime="{{ art.time }}">{{ art.full_label }}</time></div>
     </header>
     <figure class="poster story-poster has-img" style="{{ poster_style(art, root) }}" aria-hidden="true">
