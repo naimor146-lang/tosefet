@@ -21,6 +21,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="תוספת זמן">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="alternate" type="application/rss+xml" title="תוספת זמן" href="feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,7 +38,7 @@
 <header class="mast"><div class="wrap">
   <a class="wordmark" href="index.html" aria-label="תוספת זמן, דף הבית"><i dir="ltr">+3</i><span>תוספת זמן</span></a>
   <nav aria-label="מדורים">
-    <a href="index.html">ראשי</a><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="basket.html">כדורסל</a><a href="scores.html">לוחות וטבלאות</a><a href="teams.html">קבוצות</a><a href="index.html#shorts">שורטס</a>
+    <a href="index.html">ראשי</a><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="basket.html">כדורסל</a><a href="more.html">ענפים נוספים</a><a href="scores.html">לוחות וטבלאות</a><a href="teams.html">קבוצות</a><a href="index.html#shorts">שורטס</a>
   </nav>
   <a class="onair" href="live.html">לייב</a>
 </div></header>
@@ -76,7 +79,7 @@
   <div class="wrap">
     <div><b>תוספת זמן</b>כל מה שקרה בספורט, כל שעה. המידע נאסף ממקורות פומביים ונכתב על ידי מערכת תוספת זמן.</div>
     <div><b>כדורגל</b><a href="il.html">כדורגל ישראלי</a><a href="eu.html">כדורגל עולמי</a><a href="scores.html#il">טבלאות ולוחות</a></div>
-    <div><b>כדורסל</b><a href="basket.html">חדשות כדורסל</a><a href="scores.html#hoops">יורוליג ו־NBA</a><a href="live.html">לייב</a></div>
+    <div><b>כדורסל ועוד</b><a href="basket.html">חדשות כדורסל</a><a href="more.html">ענפים נוספים</a><a href="scores.html#hoops">יורוליג ו־NBA</a><a href="live.html">לייב</a></div>
     <div><b>האתר</b><a href="teams.html">כל הקבוצות</a><a href="about.html">אודות וצור קשר</a><a href="advertise.html">פרסמו אצלנו</a><a href="privacy.html">מדיניות פרטיות</a><a href="accessibility.html">הצהרת נגישות</a></div>
     <div class="legal"><span>© 2026 תוספת זמן</span><span>עודכן יום חמישי · 26.11.2026 · 22:25</span></div>
   </div>
@@ -93,7 +96,7 @@
   let deferred = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!dismissed && !standalone) bar.hidden = false; });
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (ios && !standalone && !dismissed) { bar.hidden = false; document.getElementById('installHint').textContent = 'בספארי: לחצו על "שיתוף" ואז "הוספה למסך הבית"'; btn.hidden = true; }
+  if (ios && !standalone && !dismissed) { bar.hidden = false; document.getElementById('installHint').textContent = 'באייפון: לחצו על ⬆️ "שיתוף" בתחתית ספארי, גללו ובחרו "הוספה למסך הבית"'; btn.hidden = true; }
   const hint = document.getElementById('installHint');
   const manual = () => { hint.textContent = ios ? 'בספארי: "שיתוף" ⬆️ ואז "הוספה למסך הבית"' : 'בכרום: תפריט ⋮ למעלה ואז "הוספה למסך הבית" / "התקנת אפליקציה"'; };
   // inside WhatsApp / Instagram / Facebook the phone can't install – ask to open in the real browser
