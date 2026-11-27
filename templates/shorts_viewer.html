@@ -1,0 +1,85 @@
+{# Shorts: vertical stories built automatically from the latest articles #}
+<script type="application/json" id="shortsData">{{ shorts_json|safe }}</script>
+<div class="sv" id="sv" hidden role="dialog" aria-modal="true" aria-label="שורטס">
+  <div class="sv-frame" id="svFrame">
+    <div class="sv-bars" id="svBars"></div>
+    <div class="sv-top">
+      <span class="sv-brand"><i dir="ltr">+3</i> תוספת זמן</span>
+      <button class="sv-btn" id="svPause" type="button" aria-label="השהיה">❚❚</button>
+      <button class="sv-btn" id="svClose" type="button" aria-label="סגירה">×</button>
+    </div>
+    <div class="sv-slide" id="svSlide" aria-live="polite"></div>
+    <button class="sv-zone sv-prev" id="svPrev" type="button" aria-label="הקודם"></button>
+    <button class="sv-zone sv-next" id="svNext" type="button" aria-label="הבא"></button>
+  </div>
+</div>
+<script>
+{
+  let S = []; try { S = JSON.parse(document.getElementById('shortsData').textContent); } catch (e) {}
+  const root = '{{ root }}';
+  const sv = document.getElementById('sv'), slideEl = document.getElementById('svSlide'), bars = document.getElementById('svBars');
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DUR = 6000;
+  let si = 0, li = 0, t0 = 0, raf = 0, paused = false, elapsed = 0, lastFocus = null;
+
+  function paint() {
+    const s = S[si], sl = s.slides[li];
+    document.getElementById('svFrame').style.cssText = `--a:${s.a};--b:${s.b}`;
+    bars.innerHTML = s.slides.map((_, i) => `<span><i style="width:${i < li ? 100 : 0}%"></i></span>`).join('');
+    const bg = `<img class="sv-bg" src="${root}img/${esc(s.photo)}" alt="">`;
+    if (sl.type === 'cover') {
+      slideEl.innerHTML = `${bg}<div class="sv-cover">
+        ${s.teams && s.teams[0] ? `<div class="sv-teams"><span>${esc(s.teams[0])}</span><span>${esc(s.teams[1] || '')}</span></div>` : ''}
+        <div class="sv-big" dir="ltr">${esc(s.big)}</div>
+        <span class="sv-kicker">${esc(s.kicker)}</span>
+        <h2>${esc(s.title)}</h2></div>`;
+    } else if (sl.type === 'point') {
+      slideEl.innerHTML = `${bg}<div class="sv-point"><span class="sv-kicker">${esc(s.kicker)}</span><p>${esc(sl.text)}</p></div>`;
+    } else {
+      slideEl.innerHTML = `${bg}<div class="sv-point sv-end"><p>${esc(s.title)}</p>
+        <a class="btn" href="${root}a/${esc(s.slug)}.html">לכתבה המלאה</a>
+        <a class="sv-wa" href="https://wa.me/?text=${encodeURIComponent(s.title + ' ' + s.url)}">שיתוף בווטסאפ</a></div>`;
+    }
+    elapsed = 0; t0 = performance.now();
+  }
+  function tick(now) {
+    if (!paused) {
+      const p = Math.min(1, (elapsed + now - t0) / DUR);
+      const bar = bars.children[li]?.firstElementChild; if (bar) bar.style.width = (p * 100) + '%';
+      if (p >= 1) { next(); }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function next() { if (li < S[si].slides.length - 1) li++; else if (si < S.length - 1) { si++; li = 0; } else return close(); paint(); }
+  function prev() { if (li > 0) li--; else if (si > 0) { si--; li = 0; } paint(); }
+  function setPaused(v) {
+    if (v && !paused) elapsed += performance.now() - t0; else if (!v && paused) t0 = performance.now();
+    paused = v; document.getElementById('svPause').textContent = v ? '▶' : '❚❚';
+  }
+  function open(i) {
+    if (!S.length) return;
+    lastFocus = document.activeElement; si = i; li = 0; paused = false; sv.hidden = false; document.body.style.overflow = 'hidden';
+    paint(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); document.getElementById('svClose').focus();
+  }
+  function close() { sv.hidden = true; cancelAnimationFrame(raf); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+
+  document.getElementById('svNext').addEventListener('click', next);
+  document.getElementById('svPrev').addEventListener('click', prev);
+  document.getElementById('svClose').addEventListener('click', close);
+  document.getElementById('svPause').addEventListener('click', () => setPaused(!paused));
+  slideEl.addEventListener('pointerdown', e => { if (!e.target.closest('a')) setPaused(true); });
+  slideEl.addEventListener('pointerup', () => setPaused(false));
+  let y0 = null;
+  sv.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  sv.addEventListener('touchend', e => { if (y0 !== null && e.changedTouches[0].clientY - y0 > 90) close(); y0 = null; });
+  addEventListener('keydown', e => {
+    if (sv.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') next();
+    else if (e.key === 'ArrowRight') prev();
+    else if (e.key === ' ') { e.preventDefault(); setPaused(!paused); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !sv.hidden) setPaused(true); });
+  for (const b of document.querySelectorAll('[data-short]')) b.addEventListener('click', () => open(+b.dataset.short));
+}
+</script>

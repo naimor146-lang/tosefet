@@ -1,0 +1,9 @@
+<div class="shorts">
+  {% for s in shorts %}
+  <button class="poster short has-img" type="button" data-short="{{ loop.index0 }}" style="--a:{{ s.a }};--b:{{ s.b }}" aria-label="צפייה בשורט: {{ s.title }}">
+    <img class="pimg" src="{{ root }}img/{{ s.photo }}" alt="" loading="lazy" decoding="async">
+    <span class="soon">{{ s.kicker }}</span><div class="big">{{ s.big }}</div><span class="play" aria-hidden="true"></span>
+    <h3>{{ s.title }}</h3>
+  </button>
+  {% endfor %}
+</div>

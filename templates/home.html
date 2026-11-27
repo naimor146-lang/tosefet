@@ -52,17 +52,11 @@
 
     {% if shorts %}
     <section class="sec" id="shorts" aria-labelledby="shT">
-      <div class="sec-h"><h2 id="shT">שורטס</h2><span class="sub">דקה של ספורט, כל ערב</span></div>
-      <div class="shorts">
-        {% for s in shorts %}
-        <div class="poster short has-img" style="{{ poster_style(s, root) }}">{{ pimg(s, root) }}
-          <span class="soon">בקרוב</span><div class="big">{{ s.big }}</div><span class="play" aria-hidden="true"></span>
-          <h3>{{ s.title }}</h3>
-        </div>
-        {% endfor %}
-      </div>
+      <div class="sec-h"><h2 id="shT">שורטס</h2><a class="sub" href="{{ root }}shorts.html">כל השורטס</a></div>
+      {% include "shorts_cards.html" %}
     </section>
     {% endif %}
   </div>
 </main>
 {% endblock %}
+{% block scripts %}{% if shorts %}{% include "shorts_viewer.html" %}{% endif %}{% endblock %}

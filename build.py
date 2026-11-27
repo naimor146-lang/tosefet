@@ -27,7 +27,7 @@ SECTIONS = {
     'more': ('ענפים נוספים', 'טניס, פורמולה 1, ג׳ודו, אתלטיקה, אופניים, פוטבול ועוד: ספורטאים ישראלים והאירועים הגדולים בעולם.'),
 }
 NAV = [('home', 'index.html', 'ראשי'), ('il', 'il.html', 'כדורגל ישראלי'), ('eu', 'eu.html', 'כדורגל עולמי'),
-       ('basket', 'basket.html', 'כדורסל'), ('more', 'more.html', 'ענפים נוספים'), ('scores', 'scores.html', 'לוחות וטבלאות'), ('teams', 'teams.html', 'קבוצות'), ('shorts', 'index.html#shorts', 'שורטס')]
+       ('basket', 'basket.html', 'כדורסל'), ('more', 'more.html', 'ענפים נוספים'), ('scores', 'scores.html', 'לוחות וטבלאות'), ('teams', 'teams.html', 'קבוצות'), ('shorts', 'shorts.html', 'שורטס')]
 # קבוצות ישראליות שמקבלות עמוד משלהן: slug, שם, צבע, כינויים לזיהוי בכתבות
 TEAMS = [
     ('maccabi-tel-aviv', 'מכבי תל אביב', '#ffd200', ['מכבי ת"א', 'מכבי תל אביב']),
@@ -77,6 +77,20 @@ def check_article(a):
         if not HEX.match(a[c]): raise SystemExit(f'צבע לא תקין ב-{a["slug"]}: {a[c]}')
     if not PHOTO.match(a.get('photo') or ''): a['photo'] = 'court.jpg' if a['sec'] == 'basket' else 'stadium.jpg'
 
+
+def short_points(a, n=3, limit=170):
+    """2–3 short 'slides' of text from an article: first sentences of the body paragraphs"""
+    out = []
+    for para in a['body']:
+        parts = re.split(r'(?<=[.!?])\s+', para.strip())
+        text = ''
+        for p_ in parts:
+            if len(text) + len(p_) + 1 > limit and text: break
+            text = (text + ' ' + p_).strip()
+        if len(text) > limit: text = text[:limit].rsplit(' ', 1)[0] + '…'
+        if text and text not in out: out.append(text)
+        if len(out) == n: break
+    return out
 
 # ---------- share image (1200x630) ----------
 def font(size, weight=800):
@@ -210,6 +224,12 @@ def main():
         a['team_links'] = [{'slug': t[0], 'name': t[1], 'color': t[2]} for t in teams_in(a)]
     arts.sort(key=lambda a: a['_dt'], reverse=True)
     by_slug = {a['slug']: a for a in arts}
+    shorts = []
+    for a in arts[:10]:
+        slides = [{'type': 'cover'}] + [{'type': 'point', 'text': t} for t in short_points(a)] + [{'type': 'end'}]
+        shorts.append({'slug': a['slug'], 'title': a['title'], 'kicker': a['kicker'], 'big': a['big'], 'a': a['a'], 'b': a['b'],
+                       'photo': a['photo'], 'teams': a.get('teams') or [], 'url': f"{site['url'].rstrip('/')}/a/{a['slug']}", 'slides': slides})
+    shorts_json = json.dumps(shorts, ensure_ascii=False).replace('</', '<\\/')
     for s in data['shorts']:
         if not PHOTO.match(s.get('photo') or ''): s['photo'] = 'stadium.jpg'
     for m in data['strip']:
@@ -253,7 +273,7 @@ def main():
     render('home.html', 'index.html', page_title=f"{site['name']} | {site['tagline']}", description=site['description'],
            canonical=site_url + '/', active='home', h1=f"{site['name']}: חדשות ספורט", heading='הכותרות',
            lead=lead, lead_tag=data['hero'].get('lead_tag'), side=side, feed=arts, feed_title='עכשיו בתוספת',
-           shorts=data['shorts'], jsonld=org_ld)
+           shorts=shorts, shorts_json=shorts_json, jsonld=org_ld)
     pages.append(('', now))
 
     # section pages
@@ -299,6 +319,10 @@ def main():
            canonical=f'{site_url}/teams', active='teams', heading='הקבוצות', intro='בחרו קבוצה וקבלו את כל מה שקרה איתה.',
            body=teams_html, show_strip=False, show_cta=True)
     pages.append(('teams', now))
+
+    render('shorts_page.html', 'shorts.html', page_title=f"שורטס | {site['name']}", description='כל מה שקרה בספורט בכמה שניות: שורטס מתעדכנים כל שעה.',
+           canonical=f'{site_url}/shorts', active='shorts', shorts=shorts, shorts_json=shorts_json, show_strip=False)
+    pages.append(('shorts', now))
 
     # scores + live
     render('scores.html', 'scores.html', page_title=f"לוחות וטבלאות | {site['name']}", description='לוחות משחקים, תוצאות וטבלאות: ליגת העל, גביעי אירופה, הליגות הגדולות, יורוליג ו־NBA.',
